@@ -1,0 +1,14 @@
+{
+  "name": "zippy-media-downloader",
+  "version": "1.0.0",
+  "description": "Zippy - media downloader dengan sistem dual scraper dan mirror server",
+  "type": "module",
+  "main": "server.js",
+  "engines": { "node": ">=20" },
+  "scripts": {
+    "start": "node server.js",
+    "dev": "ZIPPY_DEMO=1 node server.js",
+    "test": "node --test test/*.test.js"
+  },
+  "license": "MIT"
+}
