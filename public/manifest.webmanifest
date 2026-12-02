@@ -1,0 +1,9 @@
+{
+  "name": "Zippy — Media Downloader",
+  "short_name": "Zippy",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#fffbf2",
+  "theme_color": "#fffbf2",
+  "icons": [{ "src": "assets/icon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any" }]
+}

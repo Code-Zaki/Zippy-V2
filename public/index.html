@@ -1,1 +1,143 @@
+<!doctype html>
+<html lang="id">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+    <title>Zippy — Media Downloader</title>
+    <meta name="description" content="Unduh video, foto, dan musik dari TikTok, Instagram, YouTube, X, Facebook, Pinterest, Reddit dan lainnya. Dual scraper + mirror server." />
+    <meta name="theme-color" content="#fffbf2" />
+    <link rel="icon" type="image/svg+xml" href="assets/icon.svg" />
+    <link rel="manifest" href="manifest.webmanifest" />
+    <link rel="stylesheet" href="css/app.css" />
+  </head>
+  <body>
+    <div class="app">
+      <header class="top">
+        <div class="top-bar">
+          <button type="button" class="icon-btn" id="navSettings" data-i18n-aria="nav.settings" data-icon="settings"></button>
+          <button type="button" class="icon-btn" id="navHistory" data-i18n-aria="nav.history" data-icon="history"></button>
+        </div>
+        <a class="brand" href="#/" id="brand" aria-label="Zippy">
+          <h1>Zippy</h1>
+          <span class="brand-bolt" data-icon="bolt" data-size="22"></span>
+        </a>
+        <p class="sub" data-i18n="app.sub">Simpan apa saja, dari mana saja.</p>
+      </header>
 
+      <main>
+        <!-- ============ HOME ============ -->
+        <section id="page-home" class="page">
+          <form id="form" autocomplete="off">
+            <div class="field" id="field">
+              <label class="field-label" for="urlInput" data-i18n="input.label">Link media</label>
+              <input type="text" id="urlInput" inputmode="url" spellcheck="false" autocapitalize="off" data-i18n-ph="input.placeholder" placeholder="Tempel link di sini..." />
+              <textarea id="batchInput" class="hidden" rows="5" spellcheck="false" data-i18n-ph="input.batchPlaceholder"></textarea>
+              <button type="button" class="field-btn" id="batchToggle" data-i18n-aria="input.batch" data-icon="list" aria-pressed="false"></button>
+              <button type="button" class="field-btn hidden" id="clearBtn" data-i18n-aria="input.clear" data-icon="close"></button>
+            </div>
+
+            <div class="server-pick" role="radiogroup" aria-labelledby="serverLabel">
+              <span class="mini-label" id="serverLabel" data-i18n="server.label">Server scraper</span>
+              <div class="seg" id="serverSeg">
+                <button type="button" role="radio" data-server="auto" data-i18n="server.auto">Otomatis</button>
+                <button type="button" role="radio" data-server="1" data-i18n="server.1">Server 1</button>
+                <button type="button" role="radio" data-server="2" data-i18n="server.2">Server 2</button>
+              </div>
+              <p class="hint" id="serverHint" data-i18n="server.hint"></p>
+            </div>
+
+            <div class="actions">
+              <button type="button" class="btn" id="pasteBtn"><span data-icon="paste" data-size="18"></span><span data-i18n="btn.paste">Tempel</span></button>
+              <button type="submit" class="btn primary" id="goBtn"><span data-icon="download" data-size="18"></span><span id="goLabel" data-i18n="btn.analyze">Analisis</span></button>
+            </div>
+          </form>
+
+          <div id="status" class="status hidden" role="status" aria-live="polite">
+            <span class="spinner" aria-hidden="true"></span>
+            <span id="statusText"></span>
+          </div>
+
+          <div id="results"></div>
+
+          <section class="supported">
+            <span class="section-label" data-i18n="platforms.label">Platform yang didukung</span>
+            <div class="chips" id="chips"></div>
+            <p class="hint" data-i18n="platforms.generic"></p>
+          </section>
+        </section>
+
+        <!-- ============ HISTORY ============ -->
+        <section id="page-history" class="page hidden">
+          <div class="page-head">
+            <h2 data-i18n="history.title">Riwayat</h2>
+            <button type="button" class="btn small" id="historyClear"><span data-icon="trash" data-size="16"></span><span data-i18n="history.clear">Hapus semua</span></button>
+          </div>
+          <div id="historyList" class="history-list"></div>
+        </section>
+
+        <!-- ============ SETTINGS ============ -->
+        <section id="page-settings" class="page hidden">
+          <div class="page-head"><h2 data-i18n="settings.title">Pengaturan</h2></div>
+
+          <div class="group">
+            <h3 class="group-title" data-i18n="settings.appearance">Tampilan</h3>
+            <div class="row">
+              <span class="row-label" data-i18n="settings.theme">Tema</span>
+              <div class="seg" id="themeSeg">
+                <button type="button" data-v="auto" data-i18n="theme.auto"></button>
+                <button type="button" data-v="light" data-i18n="theme.light"></button>
+                <button type="button" data-v="dark" data-i18n="theme.dark"></button>
+              </div>
+            </div>
+            <div class="row">
+              <span class="row-label" data-i18n="settings.language">Bahasa</span>
+              <div class="seg" id="langSeg">
+                <button type="button" data-v="id">Indonesia</button>
+                <button type="button" data-v="en">English</button>
+              </div>
+            </div>
+          </div>
+
+          <div class="group">
+            <h3 class="group-title" data-i18n="settings.scraping">Scraper</h3>
+            <div class="row">
+              <span class="row-label" data-i18n="settings.defaultServer">Server default</span>
+              <div class="seg" id="defaultServerSeg">
+                <button type="button" data-v="auto" data-i18n="server.auto"></button>
+                <button type="button" data-v="1" data-i18n="server.1"></button>
+                <button type="button" data-v="2" data-i18n="server.2"></button>
+              </div>
+            </div>
+            <label class="row toggle-row">
+              <span class="row-text"><span class="row-label" data-i18n="settings.proxy"></span><span class="row-desc" data-i18n="settings.proxyDesc"></span></span>
+              <input type="checkbox" class="switch" id="proxyToggle" />
+            </label>
+            <label class="row toggle-row">
+              <span class="row-text"><span class="row-label" data-i18n="settings.history"></span><span class="row-desc" data-i18n="settings.historyDesc"></span></span>
+              <input type="checkbox" class="switch" id="historyToggle" />
+            </label>
+          </div>
+
+          <div class="group">
+            <h3 class="group-title" data-i18n="settings.mirror">Mirror server</h3>
+            <p class="row-desc pad" data-i18n="settings.mirrorDesc"></p>
+            <ul class="mirror-list" id="mirrorList"></ul>
+            <form class="mirror-add" id="mirrorForm">
+              <input type="url" id="mirrorInput" inputmode="url" spellcheck="false" autocapitalize="off" data-i18n-ph="settings.mirrorAdd" />
+              <button type="submit" class="btn small" data-i18n="settings.mirrorAddBtn">Tambah</button>
+              <button type="button" class="btn small" id="mirrorCheck" data-i18n="settings.mirrorCheck">Cek ulang</button>
+            </form>
+          </div>
+
+          <div class="group">
+            <h3 class="group-title" data-i18n="settings.about">Tentang</h3>
+            <p class="row-desc pad"><span data-i18n="settings.aboutText"></span> <span class="muted" id="versionText"></span></p>
+          </div>
+        </section>
+      </main>
+    </div>
+
+    <div id="toasts" class="toasts" aria-live="polite"></div>
+    <script type="module" src="js/main.js"></script>
+  </body>
+</html>
